@@ -19,10 +19,10 @@ struct MapPage: View {
     
     var body: some View {
         VStack(spacing: 0) {
-            VStack(spacing: 20) {
+            // Search section
+            VStack(spacing: Spacing.medium) {
                 TextField("Enter city name", text: $cityName)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
-                    .padding(.horizontal)
+                    .appTextField()
                     .onSubmit {
                         searchCity()
                     }
@@ -30,10 +30,12 @@ struct MapPage: View {
                 Button("Search") {
                     searchCity()
                 }
+                .primaryButton()
                 
+                // City selection list
                 if !searchResults.isEmpty && selectedCity == nil {
                     ScrollView {
-                        VStack(spacing: 10) {
+                        VStack(spacing: Spacing.small) {
                             ForEach(searchResults) { city in
                                 Button(action: {
                                     selectedCity = city
@@ -43,18 +45,15 @@ struct MapPage: View {
                                         VStack(alignment: .leading) {
                                             Text(city.name)
                                                 .fontWeight(.bold)
-                                                .foregroundColor(.primary)
+                                                .foregroundColor(.appTextPrimary)
                                             Text("\(city.admin1 ?? ""), \(city.country)")
                                                 .font(.caption)
-                                                .foregroundColor(.gray)
+                                                .foregroundColor(.appTextSecondary)
                                         }
                                         Spacer()
                                     }
-                                    .padding()
-                                    .frame(maxWidth: .infinity)
-                                    .background(Color.white)
-                                    .cornerRadius(10)
                                 }
+                                .cardStyle()
                             }
                         }
                         .padding(.horizontal)
@@ -63,14 +62,15 @@ struct MapPage: View {
             }
             .padding(.top)
             
+            // Loading or Results
             if isLoading {
                 Spacer()
                 ProgressView()
                 Spacer()
             } else if selectedCity != nil {
-                
+                // Weather results page
                 ScrollView {
-                    VStack(spacing: 20) {
+                    VStack(spacing: Spacing.large) {
                         Text(selectedCity?.name ?? "")
                             .font(.title)
                             .fontWeight(.bold)
@@ -83,12 +83,9 @@ struct MapPage: View {
                                 isCelsius.toggle()
                                 updateTemperatureDisplay()
                             }) {
-                                Text(isCelsius ? "°F" : "°C")
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 6)
-                                    .background(Color.blue.opacity(0.2))
-                                    .cornerRadius(8)
+                                Text(isCelsius ? "°C" : "°F")
                             }
+                            .secondaryButton()
                         }
                         
                         Text(weatherDescription)
@@ -96,38 +93,30 @@ struct MapPage: View {
                             .padding()
                         
                         Button("Search Again") {
-                            selectedCity = nil
-                            searchResults = []
-                            cityName = ""
-                            temperature = ""
-                            weatherDescription = ""
-                            culturalInfo = ""
+                            resetSearch()
                         }
-                        .padding()
-                        .background(Color.blue)
-                        .foregroundColor(.white)
-                        .cornerRadius(10)
+                        .primaryButton()
                         
                         Spacer()
                     }
                     .padding()
                 }
             } else {
+                // Map placeholder
                 VStack {
                     Spacer()
-                    RoundedRectangle(cornerRadius: 15)
-                        .fill(Color.gray.opacity(0.3))
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 300)
+                    RoundedRectangle(cornerRadius: CornerRadius.large)
+                        .mapPlaceholder()
                         .padding()
                     Text("Map placeholder")
-                        .foregroundColor(.gray)
+                        .foregroundColor(.appTextSecondary)
                     Spacer()
                 }
             }
         }
     }
-
+    
+    // FUNCTIONS
     func searchCity() {
         if cityName.isEmpty { return }
         
@@ -189,6 +178,15 @@ struct MapPage: View {
                 temperature = "\(Int(tempF))°F"
             }
         }
+    }
+    
+    func resetSearch() {
+        selectedCity = nil
+        searchResults = []
+        cityName = ""
+        temperature = ""
+        weatherDescription = ""
+        culturalInfo = ""
     }
 }
 
